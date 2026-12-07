@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="26" fill="#171819"/>
+  <rect x="13" y="29" width="102" height="70" rx="13" fill="none" stroke="#d7b982" stroke-width="5"/>
+  <circle cx="64" cy="64" r="23" fill="none" stroke="#d7b982" stroke-width="6"/>
+  <circle cx="64" cy="64" r="10" fill="#d7b982"/>
+  <path d="M39 29l7-10h35l8 10" fill="none" stroke="#d7b982" stroke-width="5" stroke-linejoin="round"/>
+  <text x="64" y="116" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#f4e5c7" letter-spacing="2">G7X PRO</text>
+</svg>

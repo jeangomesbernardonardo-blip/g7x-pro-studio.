@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101112">
+  <meta name="description" content="G7X PRO Studio — editor fotográfico com estética de câmera compacta premium.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <title>G7X PRO Studio</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="G7X PRO Studio">
+      <span class="brand-mark">G7X</span>
+      <span><b>G7X PRO</b><small>CAMERA EXPERIENCE</small></span>
+    </a>
+    <span class="status"><i></i> STUDIO</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">COMPACT CAMERA LOOK · AI PHOTO STUDIO</p>
+      <h1>Sua foto.<br><em>Estética G7X.</em></h1>
+      <p class="intro">Edite com inspiração na Canon PowerShot G7 X Mark II e III. Escolha um preset, ajuste o estilo e deixe a edição cuidar da luz.</p>
+    </section>
+
+    <section class="editor-card">
+      <div class="section-heading">
+        <div><span class="step">01</span><h2>Adicionar fotografia</h2></div>
+        <span class="muted">JPG · PNG · WEBP</span>
+      </div>
+      <label class="upload-zone" id="dropZone" for="photoInput">
+        <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp">
+        <span class="upload-icon">＋</span>
+        <strong>Escolher uma foto</strong>
+        <span>Toque para selecionar no iPhone</span>
+        <span class="file-name" id="fileName">Nenhum arquivo selecionado</span>
+      </label>
+      <div class="original-wrap hidden" id="originalWrap">
+        <img id="originalPreview" alt="Prévia da fotografia original">
+        <button class="text-button" id="removePhoto" type="button">Remover foto</button>
+      </div>
+
+      <div class="section-heading second">
+        <div><span class="step">02</span><h2>Escolher preset</h2></div>
+        <span class="muted">8 ESTILOS</span>
+      </div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset active" data-preset="natural"><span class="swatch natural"></span><b>Natural</b><small>Realista e limpo</small></button>
+        <button class="preset" data-preset="influencer"><span class="swatch influencer"></span><b>Influencer</b><small>Flash e contraste</small></button>
+        <button class="preset" data-preset="flash-night"><span class="swatch night"></span><b>Flash Night</b><small>Noite com flash</small></button>
+        <button class="preset" data-preset="warm"><span class="swatch warm"></span><b>Warm</b><small>Tons quentes</small></button>
+        <button class="preset" data-preset="vintage"><span class="swatch vintage"></span><b>Vintage</b><small>Toque nostálgico</small></button>
+        <button class="preset" data-preset="party"><span class="swatch party"></span><b>Party</b><small>Clima de festa</small></button>
+        <button class="preset" data-preset="daylight"><span class="swatch daylight"></span><b>Daylight</b><small>Luz do dia</small></button>
+        <button class="preset" data-preset="mirror-selfie"><span class="swatch mirror"></span><b>Mirror Selfie</b><small>Selfie no espelho</small></button>
+      </div>
+
+      <div class="section-heading second">
+        <div><span class="step">03</span><h2>Personalizar edição</h2></div>
+      </div>
+      <div class="control-grid">
+        <label>Estilo
+          <select id="style">
+            <option value="realista">REALISTA</option>
+            <option value="influencer">INFLUENCER</option>
+          </select>
+        </label>
+        <label>Intensidade do flash
+          <select id="flash">
+            <option value="auto">Automático</option>
+            <option value="soft">Suave</option>
+            <option value="strong">Forte</option>
+          </select>
+        </label>
+      </div>
+
+      <button class="edit-button" id="editButton" type="button" disabled>
+        <span>✦</span> Criar minha foto G7X
+      </button>
+      <p class="fineprint">A edição usa inteligência artificial e pode alterar pequenos detalhes. Sempre confira o resultado antes de compartilhar.</p>
+      <div class="progress hidden" id="progress"><span class="spinner"></span><span>Aplicando estética G7X… isso pode levar alguns instantes.</span></div>
+      <p class="error hidden" id="error" role="alert"></p>
+    </section>
+
+    <section class="result-card hidden" id="resultCard">
+      <div class="section-heading">
+        <div><span class="step">04</span><h2>Resultado</h2></div>
+        <span class="result-tag">G7X EDIT</span>
+      </div>
+      <img id="resultImage" class="result-image" alt="Fotografia editada pela G7X PRO">
+      <div class="result-actions">
+        <a id="downloadButton" class="download-button" download="g7x-pro-edit.jpg">↓ Baixar fotografia</a>
+        <button id="editAgain" class="secondary-button" type="button">Editar outra vez</button>
+      </div>
+    </section>
+
+    <section class="promise">
+      <span>◎</span><p><b>Identidade em primeiro lugar.</b><br>O editor recebe instruções para preservar rosto, corpo e características naturais. Nenhuma IA garante preservação facial perfeita em todas as edições.</p>
+    </section>
+  </main>
+
+  <footer>G7X PRO STUDIO <span>•</span> Projeto independente, inspirado na estética de câmeras compactas premium. Não afiliado à Canon.</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
