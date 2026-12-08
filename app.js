@@ -14,8 +14,10 @@ const downloadButton = document.querySelector("#downloadButton");
 let selectedFile = null;
 let selectedPreset = "natural";
 let originalUrl = null;
+let resultBlob = null;
+let downloadObjectUrl = null;
 
-// Cria o botão Premium automaticamente
+// Botão Premium
 const premiumButton = document.createElement("button");
 premiumButton.type = "button";
 premiumButton.textContent = "✦ Editar com IA Premium";
@@ -24,7 +26,6 @@ premiumButton.disabled = true;
 
 editButton.insertAdjacentElement("afterend", premiumButton);
 
-// Aparência do botão Premium
 const style = document.createElement("style");
 style.textContent = `
 .g7x-premium-button {
@@ -41,21 +42,69 @@ style.textContent = `
 }
 .g7x-premium-button:disabled {
   opacity: .45;
-  cursor: not-allowed;
-}
-.g7x-premium-button:active {
-  transform: scale(.99);
 }
 `;
 document.head.appendChild(style);
 
-// Seleção da fotografia
+// Presets fotográficos
+const filters = {
+  natural: {
+    brightness: 1.025,
+    contrast: 1.045,
+    saturation: 1.04,
+    warmth: 0
+  },
+  influencer: {
+    brightness: 1.045,
+    contrast: 1.13,
+    saturation: 1.12,
+    warmth: 0
+  },
+  "flash-night": {
+    brightness: 1.09,
+    contrast: 1.12,
+    saturation: 1.08,
+    warmth: 0
+  },
+  warm: {
+    brightness: 1.035,
+    contrast: 1.04,
+    saturation: 1.08,
+    warmth: 0.10
+  },
+  vintage: {
+    brightness: 1.025,
+    contrast: 0.96,
+    saturation: 0.86,
+    warmth: 0.13
+  },
+  party: {
+    brightness: 1.06,
+    contrast: 1.13,
+    saturation: 1.16,
+    warmth: 0
+  },
+  daylight: {
+    brightness: 1.07,
+    contrast: 1.04,
+    saturation: 1.045,
+    warmth: 0
+  },
+  "mirror-selfie": {
+    brightness: 1.04,
+    contrast: 1.09,
+    saturation: 1.07,
+    warmth: 0
+  }
+};
+
+// Seleção da foto
 photoInput.addEventListener("change", () => {
   const file = photoInput.files?.[0];
   if (!file) return;
 
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    showError("Formato não suportado. Use JPG, PNG ou WEBP.");
+    showError("Use uma imagem JPG, PNG ou WEBP.");
     return;
   }
 
@@ -77,15 +126,19 @@ photoInput.addEventListener("change", () => {
   premiumButton.disabled = false;
 
   resultCard.classList.add("hidden");
+  resultBlob = null;
+
   hideError();
 });
 
-// Remover fotografia
+// Remover foto
 document.querySelector("#removePhoto").addEventListener("click", () => {
   selectedFile = null;
   photoInput.value = "";
 
   originalWrap.classList.add("hidden");
+  resultCard.classList.add("hidden");
+
   editButton.disabled = true;
   premiumButton.disabled = true;
 
@@ -93,9 +146,10 @@ document.querySelector("#removePhoto").addEventListener("click", () => {
 
   if (originalUrl) URL.revokeObjectURL(originalUrl);
   originalUrl = null;
+  resultBlob = null;
 });
 
-// Seleção de presets
+// Seleção do preset
 document.querySelectorAll(".preset").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".preset").forEach(item => {
@@ -106,34 +160,6 @@ document.querySelectorAll(".preset").forEach(button => {
     selectedPreset = button.dataset.preset;
   });
 });
-
-// Configurações dos presets gratuitos
-const filters = {
-  natural: {
-    filter: "brightness(1.03) contrast(1.05) saturate(1.04)"
-  },
-  influencer: {
-    filter: "brightness(1.05) contrast(1.16) saturate(1.16)"
-  },
-  "flash-night": {
-    filter: "brightness(1.12) contrast(1.14) saturate(1.10)"
-  },
-  warm: {
-    filter: "brightness(1.04) contrast(1.04) sepia(0.13) saturate(1.10)"
-  },
-  vintage: {
-    filter: "brightness(1.02) contrast(0.96) sepia(0.22) saturate(0.84)"
-  },
-  party: {
-    filter: "brightness(1.07) contrast(1.14) saturate(1.22)"
-  },
-  daylight: {
-    filter: "brightness(1.09) contrast(1.04) saturate(1.05)"
-  },
-  "mirror-selfie": {
-    filter: "brightness(1.06) contrast(1.12) saturate(1.09)"
-  }
-};
 
 // Carregar imagem
 function loadImage(file) {
@@ -155,11 +181,38 @@ function loadImage(file) {
   });
 }
 
-// Edição gratuita com Canvas
+// Converter Canvas em JPEG
+function canvasToBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error("Não foi possível gerar a fotografia."));
+    }, "image/jpeg", 0.94);
+  });
+}
+
+// Flash automático
+function getFlashAdjustment() {
+  const flash = document.querySelector("#flash")?.value || "auto";
+
+  if (flash === "soft") return 1.025;
+  if (flash === "strong") return 1.065;
+
+  if (flash === "auto") {
+    if (selectedPreset === "flash-night") return 1.055;
+    if (selectedPreset === "party") return 1.045;
+    return 1.015;
+  }
+
+  return 1;
+}
+
+// Edição gratuita
 async function editFree() {
   if (!selectedFile) return;
 
   const image = await loadImage(selectedFile);
+  const preset = filters[selectedPreset] || filters.natural;
 
   const maxSize = 2400;
   const scale = Math.min(
@@ -168,7 +221,6 @@ async function editFree() {
   );
 
   const canvas = document.createElement("canvas");
-
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);
 
@@ -178,21 +230,12 @@ async function editFree() {
     throw new Error("Não foi possível iniciar o editor.");
   }
 
-  const preset = filters[selectedPreset] || filters.natural;
-
-  const flash = document.querySelector("#flash").value;
-
-  let brightness = 1;
-
-  if (flash === "soft") brightness = 1.025;
-  if (flash === "strong") brightness = 1.07;
-
-  if (flash === "auto") {
-    brightness = ["flash-night", "party", "influencer", "mirror-selfie"]
-      .includes(selectedPreset) ? 1.045 : 1;
-  }
-
-  context.filter = preset.filter + ` brightness(${brightness})`;
+  context.filter = `
+    brightness(${preset.brightness * getFlashAdjustment()})
+    contrast(${preset.contrast})
+    saturate(${preset.saturation})
+    sepia(${preset.warmth})
+  `;
 
   context.drawImage(
     image,
@@ -204,12 +247,11 @@ async function editFree() {
 
   context.filter = "none";
 
-  const output = canvas.toDataURL("image/jpeg", 0.92);
-
-  showResult(output);
+  const blob = await canvasToBlob(canvas);
+  showResult(blob);
 }
 
-// Edição Premium com OpenAI
+// Edição Premium com IA
 async function editPremium() {
   if (!selectedFile) return;
 
@@ -217,15 +259,21 @@ async function editPremium() {
 
   body.append("photo", selectedFile, "g7x-photo.jpg");
   body.append("preset", selectedPreset);
-  body.append("style", document.querySelector("#style").value);
-  body.append("flash", document.querySelector("#flash").value);
+  body.append("style", document.querySelector("#style")?.value || "realista");
+  body.append("flash", document.querySelector("#flash")?.value || "auto");
 
   const response = await fetch("/api/edit", {
     method: "POST",
     body
   });
 
-  const data = await response.json();
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("O servidor retornou uma resposta inválida.");
+  }
 
   if (!response.ok) {
     throw new Error(data.error || "Falha na edição Premium.");
@@ -237,17 +285,37 @@ async function editPremium() {
     throw new Error("A IA não retornou uma fotografia.");
   }
 
-  showResult(image);
+  let blob;
+
+  if (image.startsWith("data:")) {
+    const response = await fetch(image);
+    blob = await response.blob();
+  } else {
+    const response = await fetch(image);
+
+    if (!response.ok) {
+      throw new Error("Não foi possível carregar a imagem editada.");
+    }
+
+    blob = await response.blob();
+  }
+
+  showResult(blob);
 }
 
-// Mostrar resultado
+// Mostrar uma única foto editada
+function showResult(blob) {
+  resultBlob = blob;
 
-let downloadObjectUrl = null;
+  if (downloadObjectUrl) {
+    URL.revokeObjectURL(downloadObjectUrl);
+  }
 
-function showResult(image) {
-  resultImage.src = image;
+  downloadObjectUrl = URL.createObjectURL(blob);
 
-  downloadButton.href = image;
+  resultImage.src = downloadObjectUrl;
+
+  downloadButton.href = downloadObjectUrl;
   downloadButton.download = "g7x-pro-edit.jpg";
 
   resultCard.classList.remove("hidden");
@@ -258,66 +326,66 @@ function showResult(image) {
   });
 }
 
-// Download compatível com Safari
-downloadButton.addEventListener("click", async (event) => {
+// Download da fotografia
+downloadButton.addEventListener("click", async event => {
   event.preventDefault();
 
+  if (!resultBlob) {
+    showError("Primeiro faça a edição da fotografia.");
+    return;
+  }
+
   try {
-    const imageUrl = resultImage.currentSrc || resultImage.src;
+    const file = new File(
+      [resultBlob],
+      "g7x-pro-edit.jpg",
+      { type: "image/jpeg" }
+    );
 
-    const response = await fetch(imageUrl);
-
-    if (!response.ok) {
-      throw new Error("Não foi possível preparar a imagem.");
+    // Compartilhamento nativo, quando disponível
+    if (navigator.share && navigator.canShare) {
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "G7X PRO Studio",
+            text: "Fotografia editada"
+          });
+          return;
+        }
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
     }
 
-    const blob = await response.blob();
-
-    if (downloadObjectUrl) {
-      URL.revokeObjectURL(downloadObjectUrl);
-    }
-
-    downloadObjectUrl = URL.createObjectURL(blob);
-
+    // Alternativa de download
     const link = document.createElement("a");
     link.href = downloadObjectUrl;
     link.download = "g7x-pro-edit.jpg";
+    link.target = "_blank";
 
     document.body.appendChild(link);
     link.click();
     link.remove();
 
-    setTimeout(() => {
-      if (downloadObjectUrl) {
-        URL.revokeObjectURL(downloadObjectUrl);
-        downloadObjectUrl = null;
-      }
-    }, 60000);
-
   } catch (error) {
-    showError(
-      "Não foi possível baixar automaticamente. Toque e segure a imagem para salvá-la."
-    );
+    showError("Não foi possível salvar. Toque e segure a imagem editada para salvá-la.");
   }
 });
 
-
-// Executar edição gratuita
+// Executar edição
 editButton.addEventListener("click", async () => {
-  if (!selectedFile) return;
-
-  await runEditing(editFree, "Aplicando edição gratuita...");
+  await runEditing(editFree, "Aplicando ajustes fotográficos...");
 });
 
-// Executar edição Premium
 premiumButton.addEventListener("click", async () => {
-  if (!selectedFile) return;
-
-  await runEditing(editPremium, "Aplicando edição com inteligência artificial...");
+  await runEditing(editPremium, "Editando com inteligência artificial...");
 });
 
-// Controle geral da edição
+// Controle geral
 async function runEditing(callback, message) {
+  if (!selectedFile) return;
+
   hideError();
   resultCard.classList.add("hidden");
   progress.classList.remove("hidden");
@@ -339,7 +407,7 @@ async function runEditing(callback, message) {
   }
 }
 
-// Editar outra fotografia
+// Editar outra foto
 document.querySelector("#editAgain").addEventListener("click", () => {
   resultCard.classList.add("hidden");
 
