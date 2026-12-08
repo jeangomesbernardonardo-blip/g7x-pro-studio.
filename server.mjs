@@ -152,11 +152,12 @@ uma câmera compacta premium, sem afirmar que foi
 capturada originalmente por uma Canon.
 `;
 
-    const imageFile = await toFile(
-      photo.buffer,
-      photo.originalname,
+    
+     const imageFile = await toFile(
+       photo.buffer,
+       "g7x-photo.jpg",
       { type: photo.mimetype }
-    );
+);
 
     const result = await client.images.edit({
       model: "gpt-image-2.6-flare",
