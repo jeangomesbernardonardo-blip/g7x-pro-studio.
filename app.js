@@ -61,7 +61,7 @@ editButton.addEventListener("click", async () => {
   editButton.disabled = true;
 
   const body = new FormData();
-  body.append("photo", selectedFile);
+  body.append("photo", selectedFile, "g7x-photo.jpg");
   body.append("preset", selectedPreset);
   body.append("style", document.querySelector("#style").value);
   body.append("flash", document.querySelector("#flash").value);
