@@ -241,8 +241,12 @@ async function editPremium() {
 }
 
 // Mostrar resultado
+
+let downloadObjectUrl = null;
+
 function showResult(image) {
   resultImage.src = image;
+
   downloadButton.href = image;
   downloadButton.download = "g7x-pro-edit.jpg";
 
@@ -253,6 +257,50 @@ function showResult(image) {
     block: "start"
   });
 }
+
+// Download compatível com Safari
+downloadButton.addEventListener("click", async (event) => {
+  event.preventDefault();
+
+  try {
+    const imageUrl = resultImage.currentSrc || resultImage.src;
+
+    const response = await fetch(imageUrl);
+
+    if (!response.ok) {
+      throw new Error("Não foi possível preparar a imagem.");
+    }
+
+    const blob = await response.blob();
+
+    if (downloadObjectUrl) {
+      URL.revokeObjectURL(downloadObjectUrl);
+    }
+
+    downloadObjectUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = downloadObjectUrl;
+    link.download = "g7x-pro-edit.jpg";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      if (downloadObjectUrl) {
+        URL.revokeObjectURL(downloadObjectUrl);
+        downloadObjectUrl = null;
+      }
+    }, 60000);
+
+  } catch (error) {
+    showError(
+      "Não foi possível baixar automaticamente. Toque e segure a imagem para salvá-la."
+    );
+  }
+});
+
 
 // Executar edição gratuita
 editButton.addEventListener("click", async () => {
